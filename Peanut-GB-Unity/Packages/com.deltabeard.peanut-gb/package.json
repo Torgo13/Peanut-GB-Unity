@@ -1,0 +1,16 @@
+{
+  "name": "com.deltabeard.peanut-gb",
+  "version": "1.0.0",
+  "displayName": "Peanut-GB",
+  "description": "A very fast and portable Game Boy (DMG) emulator single header library written in C99.",
+  "unity": "6000.0",
+  "documentationUrl": "https://github.com/deltabeard/Peanut-GB/blob/master/README.md",
+  "author": {
+    "name": "deltabeard",
+    "url": "https://github.com/deltabeard"
+  },
+  "dependencies": {
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.ugui": "1.0.0"
+  }
+}
