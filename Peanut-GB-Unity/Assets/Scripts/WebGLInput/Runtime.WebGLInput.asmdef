@@ -1,0 +1,16 @@
+{
+    "name": "Runtime.WebGLInput",
+    "rootNamespace": "",
+    "references": [
+        "GUID:b871479a0c9c66c4ba3fcda2514b2ee2"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

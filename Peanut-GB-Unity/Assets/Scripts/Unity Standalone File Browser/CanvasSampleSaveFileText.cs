@@ -5,11 +5,13 @@ using UnityEngine.EventSystems;
 
 namespace TCGE
 {
+    /// <summary>
+    /// <see href="https://github.com/shiena/UnityStandaloneFileBrowser/blob/a52ecf62442ab8afa9e19251efd92c3d71f94605/Packages/StandaloneFileBrowser/Samples~/CanvasSample/CanvasSampleSaveFileText.cs"/>
+    /// </summary>
     [RequireComponent(typeof(Button))]
     public class CanvasSampleSaveFileText : MonoBehaviour, IPointerDownHandler
     {
 #if UNITY_WEBGL
-        /// <summary>Browser plugin should be called in OnPointerDown.</summary>
         public void OnPointerDown(PointerEventData eventData)
         {
             FileBrowser.SaveFilePanelAsync();
@@ -17,8 +19,7 @@ namespace TCGE
 #else
         public void OnPointerDown(PointerEventData eventData) { /**/ }
 
-        /// <summary>Listen to OnClick event in standlone builds.</summary>
-        void Start()
+        protected void Start()
         {
             GetComponent<Button>().onClick.AddListener(FileBrowser.SaveFilePanelAsync);
         }

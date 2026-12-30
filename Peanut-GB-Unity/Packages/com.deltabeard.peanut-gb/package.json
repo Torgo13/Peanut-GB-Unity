@@ -10,7 +10,6 @@
     "url": "https://github.com/deltabeard"
   },
   "dependencies": {
-    "com.unity.modules.audio": "1.0.0",
     "com.unity.ugui": "1.0.0"
   }
 }

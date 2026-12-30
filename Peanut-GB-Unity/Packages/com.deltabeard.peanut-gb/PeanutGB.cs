@@ -1,4 +1,3 @@
-#define ENABLE_LCD
 #nullable enable
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -12,19 +11,17 @@ namespace TCGE
     {
         #region Public Fields
         [SerializeField] private RawImage rawImage = null!;
-        [SerializeField] private TextAsset rom = null!;
         [SerializeField] private TextAsset? bootRom;
-        [SerializeField] private AudioSource audioSource = null!;
         #endregion // Public Fields
 
         #region Private Fields
         /// <summary>Call <see cref="Texture2D.Apply()"/> to update the GPU copy
-        /// with the contents of <see cref="priv.screenBufferBytes"/>.</summary>
+        /// with the contents of <see cref="priv_t.screenBufferBytes"/>.</summary>
         private Texture2D screenBuffer = null!;
         private joypad joypadBits = joypad.JOYPAD_DEFAULT;
         private bool running = true;
         private bool updateScreen;
-        private int speed;
+        private Speed speed;
         #endregion // Private Fields
 
         #region Static
@@ -47,7 +44,7 @@ namespace TCGE
             rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, LCD_HEIGHT);
 
             screenBuffer = new Texture2D(LCD_WIDTH, LCD_HEIGHT, TextureFormat.Alpha8,
-                mipChain: false, linear: false, createUninitialized: true)
+                mipChain: false, linear: false)
             {
                 filterMode = FilterMode.Point,
             };
@@ -63,15 +60,14 @@ namespace TCGE
                 Marshal.Copy(bytes, startIndex: 0, priv.bootrom, bytes.Length);
             }
 
-            if (!Init(rom.bytes))
-            {
-                Destroy(gameObject);
-                return;
-            }
-
-#if ZERO
+#if ENABLE_SOUND
             minigb_apu_audio_init(ref audio_ctx());
 
+            GameObject go = gameObject;
+            if (!go.TryGetComponent(out AudioSource audioSource))
+                audioSource = go.AddComponent<AudioSource>();
+
+#if UNITY_WEBGL
             const int AUDIO_SAMPLE_RATE = 32_768;
 
             /* Number of audio samples in each channel. */
@@ -81,8 +77,9 @@ namespace TCGE
                 lengthSamples: AUDIO_SAMPLES, channels: 2, frequency: AUDIO_SAMPLE_RATE, stream: true,
                 static data =>
                 {
-                    var stream = new NativeArray<short>(data.Length,
-                        Allocator.Temp, NativeArrayOptions.UninitializedMemory).AsSpan();
+                    var stream = new Unity.Collections.NativeArray<short>(data.Length,
+                        Unity.Collections.Allocator.Temp,
+                        Unity.Collections.NativeArrayOptions.UninitializedMemory).AsSpan();
 
                     minigb_apu_audio_callback(ref audio_ctx(), ref stream[0]);
                     for (int i = 0; i < data.Length; i++)
@@ -92,20 +89,20 @@ namespace TCGE
                 });
 
             audioSource.Play();
-#endif // ZERO
+#endif // UNITY_WEBGL
+#endif // ENABLE_SOUND
         }
 
         protected void OnDestroy()
         {
-            priv.rom.Free();
-            priv.cart_ram.Free();
-            priv.bootrom.Free();
-            priv.save_size = default;
-
+            priv.Dispose();
             Destroy(screenBuffer);
         }
 
-#if ZERO // Not supported on the Web platform.
+#if ENABLE_SOUND
+#if UNITY_WEBGL
+#else
+        /// <summary>Not supported on the Web platform.</summary>
         protected void OnAudioFilterRead(float[] data, int channels)
         {
             var stream = new NativeArray<short>(data.Length,
@@ -117,7 +114,8 @@ namespace TCGE
                 data[i] = stream[i] / (float)(1 + short.MaxValue);
             }
         }
-#endif // ZERO
+#endif // UNITY_WEBGL
+#endif // ENABLE_SOUND
 
         protected void Update()
         {
@@ -134,28 +132,24 @@ namespace TCGE
             float x = Input.GetAxisRaw("Horizontal");
             float y = Input.GetAxisRaw("Vertical");
 
-            joypad bits = default;
-
             if (Input.GetKey(KeyCode.L))
-                bits |= joypad.JOYPAD_A;
+                joypadBits &= ~joypad.JOYPAD_A;
             if (Input.GetKey(KeyCode.K))
-                bits |= joypad.JOYPAD_B;
+                joypadBits &= ~joypad.JOYPAD_B;
             if (Input.GetKey(KeyCode.RightShift))
-                bits |= joypad.JOYPAD_SELECT;
+                joypadBits &= ~joypad.JOYPAD_SELECT;
             if (Input.GetKey(KeyCode.Return))
-                bits |= joypad.JOYPAD_START;
+                joypadBits &= ~joypad.JOYPAD_START;
 
             if (x > threshold)
-                bits |= joypad.JOYPAD_RIGHT;
+                joypadBits &= ~joypad.JOYPAD_RIGHT;
             else if (x < -threshold)
-                bits |= joypad.JOYPAD_LEFT;
+                joypadBits &= ~joypad.JOYPAD_LEFT;
             
             if (y > threshold)
-                bits |= joypad.JOYPAD_UP;
+                joypadBits &= ~joypad.JOYPAD_UP;
             else if (y < -threshold)
-                bits |= joypad.JOYPAD_DOWN;
-
-            joypadBits = ~bits;
+                joypadBits &= ~joypad.JOYPAD_DOWN;
             #endregion // Joypad
 
             Speed();
@@ -170,7 +164,7 @@ namespace TCGE
 
         protected void FixedUpdate()
         {
-            if (!running)
+            if (!running || priv.rom == IntPtr.Zero)
                 return;
 
             RunFrame();
@@ -178,11 +172,12 @@ namespace TCGE
         #endregion // MonoBehaviour
 
         #region Static
-        public static bool Init(byte[] rom, byte[]? sav = null)
+        public static bool Init(System.ReadOnlySpan<byte> rom,
+            System.ReadOnlySpan<byte> sav = default)
         {
             priv.rom.Free();
             priv.rom = Marshal.AllocHGlobal(rom.Length);
-            Marshal.Copy(rom, startIndex: 0, priv.rom, rom.Length);
+            rom.CopyTo(priv.rom.AsSpan(rom.Length));
 
             priv.cart_ram.Free();
             priv.save_size = IntPtr.Zero;
@@ -204,16 +199,7 @@ namespace TCGE
                 return false;
             }
 
-            if (0 == gb.GetSaveSize(out IntPtr ramSize) && ramSize != IntPtr.Zero)
-            {
-                priv.cart_ram = Marshal.AllocHGlobal(ramSize);
-                priv.save_size = ramSize;
-
-                if (sav != null && sav.Length == (int)ramSize)
-                {
-                    Marshal.Copy(sav, startIndex: 0, priv.cart_ram, sav.Length);
-                }
-            }
+            _ = OverwriteSave(sav);
 
             if (priv.bootrom != IntPtr.Zero)
             {
@@ -225,28 +211,65 @@ namespace TCGE
             return true;
         }
 
-        public static byte[] Get()
+        public static bool OverwriteSave(System.ReadOnlySpan<byte> sav)
+        {
+            if (gb.gb_cart_ram_read == IntPtr.Zero)
+                return false;
+
+            if (0 != gb.GetSaveSize(out IntPtr ramSize) || ramSize == IntPtr.Zero)
+                return false;
+
+            priv.cart_ram.Free();
+            priv.cart_ram = Marshal.AllocHGlobal(ramSize);
+            priv.save_size = ramSize;
+
+            if (sav == default || sav.Length != (int)ramSize)
+                return false;
+
+            sav.CopyTo(priv.cart_ram.AsSpan(sav.Length));
+            return true;
+        }
+
+        public static bool GetSave(out byte[] bytes)
         {
             if (priv.save_size == default || priv.cart_ram == default)
-                return System.Array.Empty<byte>();
+            {
+                bytes = System.Array.Empty<byte>();
+                return false;
+            }
 
-            byte[] bytes = new byte[(int)priv.save_size];
+            bytes = new byte[(int)priv.save_size];
             Marshal.Copy(priv.cart_ram, bytes, startIndex: 0, length: bytes.Length);
-            return bytes;
+            return true;
         }
 
-        public static string Name()
+        public static bool GetName(out string name)
         {
+            if (gb.gb_rom_read == IntPtr.Zero)
+            {
+                name = string.Empty;
+                return false;
+            }
+
             System.Span<byte> titleString = stackalloc byte[17];
-            return Marshal.PtrToStringAnsi(gb.GetROMName(ref titleString[0]));
+            name = Marshal.PtrToStringAnsi(gb.GetROMName(ref titleString[0]));
+            return true;
         }
         #endregion // Static
+
+        #region Input
+        public void Button(int input)
+        {
+            joypadBits &= ~(joypad)input;
+        }
+        #endregion // Input
 
         protected void RunFrame(bool updateJoypad = true)
         {
             if (updateJoypad)
             {
                 gb.direct.joypad_bits = joypadBits;
+                joypadBits = joypad.JOYPAD_DEFAULT;
             }
 
             gb.RunFrame();
@@ -259,8 +282,8 @@ namespace TCGE
 
             if (Input.GetKeyDown(KeyCode.Backspace))
             {
-                modifiedSpeed = speed != 0;
-                speed = 0;
+                modifiedSpeed = speed != default;
+                speed = default;
             }
             else if (Input.GetKeyDown(KeyCode.Equals))
             {
@@ -276,22 +299,7 @@ namespace TCGE
             if (!modifiedSpeed)
                 return;
 
-            speed = Mathf.Clamp(speed, -4, 4);
-            float speedMultiplier;
-            if (speed == 0)
-            {
-                speedMultiplier = 1;
-            }
-            else if (speed > 0)
-            {
-                speedMultiplier = 1f / (1f + speed);
-            }
-            else
-            {
-                speedMultiplier = 1f - speed;
-            }
-
-            Time.fixedDeltaTime = (float)(speedMultiplier / VERTICAL_SYNC);
+            Time.fixedDeltaTime = (float)(speed / VERTICAL_SYNC);
         }
 
         protected void Increment()
@@ -307,6 +315,7 @@ namespace TCGE
             }
             else if (Input.GetKeyDown(KeyCode.Colon))
             {
+                // TODO: Revert to previous frame
                 running = false;
             }
         }

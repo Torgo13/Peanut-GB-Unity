@@ -1,6 +1,5 @@
-#define ENABLE_LCD
 //#define PEANUT_GB_12_COLOUR
-#nullable enable
+#pragma warning disable IDE0047 // Remove unnecessary parentheses
 
 namespace TCGE
 {

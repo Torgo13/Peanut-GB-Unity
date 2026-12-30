@@ -16,7 +16,7 @@ namespace TCGE
 #else
         public void OnPointerDown(PointerEventData eventData) { /**/ }
 
-        void Start()
+        protected void Start()
         {
             GetComponent<Button>().onClick.AddListener(WebGLSupport.WebGLWindow.SwitchFullscreen);
         }

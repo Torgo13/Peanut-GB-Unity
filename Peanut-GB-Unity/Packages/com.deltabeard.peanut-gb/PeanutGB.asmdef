@@ -11,6 +11,17 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "",
+            "define": "ENABLE_LCD"
+        },
+        {
+            "name": "com.unity.modules.audio",
+            "expression": "",
+            "define": "ENABLE_SOUND"
+        }
+    ],
     "noEngineReferences": false
 }

@@ -30,5 +30,43 @@ namespace TCGE
                 intPtr = IntPtr.Zero;
             }
         }
+
+        public static Span<byte> AsSpan(this IntPtr buffer, int length)
+            => new NativeArrayUnion(buffer, length).na.AsSpan();
+
+        public static Span<T> AsSpan<T>(this IntPtr buffer, int length, int size) where T : struct
+            => MemoryMarshal.Cast<byte, T>(buffer.AsSpan(length * size));
+
+        [StructLayout(LayoutKind.Explicit)]
+        private readonly struct NativeArrayUnion
+        {
+            private readonly struct NativeArrayAccess
+            {
+                public readonly IntPtr m_Buffer;
+                public readonly int m_Length;
+                public readonly int m_MinIndex;
+                public readonly int m_MaxIndex;
+
+                public NativeArrayAccess(IntPtr buffer, int length)
+                {
+                    UnityEngine.Assertions.Assert.AreNotEqual(IntPtr.Zero, buffer);
+                    UnityEngine.Assertions.Assert.IsTrue(length > 0);
+
+                    m_Buffer = buffer;
+                    m_Length = length;
+                    m_MinIndex = 0;
+                    m_MaxIndex = length - 1;
+                }
+            }
+
+            [FieldOffset(0)] public readonly Unity.Collections.NativeArray<byte> na;
+            [FieldOffset(0)] private readonly NativeArrayAccess naa;
+
+            public NativeArrayUnion(IntPtr buffer, int length)
+            {
+                na = default;
+                naa = new NativeArrayAccess(buffer, length);
+            }
+        }
     }
 }

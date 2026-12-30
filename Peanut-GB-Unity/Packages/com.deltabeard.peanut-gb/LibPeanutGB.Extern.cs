@@ -1,4 +1,3 @@
-#define ENABLE_LCD
 #nullable enable
 using System.Runtime.InteropServices;
 using audio_sample_t = System.Int16;
@@ -51,14 +50,11 @@ namespace TCGE
         /// </summary>
         /// <param name="gb">An initialised emulator context. Must not be NULL.</param>
 #if WALNUT
-        public static void RunFrame(ref gb_s gb) => gb.RunFrameDualfetch();
-
         [DllImport(__DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "gb_run_frame_dualfetch", ExactSpelling = true)]
-        public static extern void RunFrameDualfetch(this ref gb_s gb);
 #else
         [DllImport(__DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "gb_run_frame", ExactSpelling = true)]
-        public static extern void RunFrame(this ref gb_s gb);
 #endif // WALNUT
+        public static extern void RunFrame(this ref gb_s gb);
 
         /// <summary>
         /// Internal function used to step the CPU. Used mainly for testing.
@@ -95,7 +91,7 @@ namespace TCGE
         [DllImport(__DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "gb_init_lcd", ExactSpelling = true)]
         public static extern void InitLCD(this ref gb_s gb,
             IntPtr lcd_draw_line);
-#endif
+#endif // ENABLE_LCD
 
         /// <summary>
         /// Initialises the serial connection of the emulator. This function is optional,
@@ -185,7 +181,7 @@ namespace TCGE
         public static extern void SetBootrom(this ref gb_s gb, IntPtr gb_bootrom_read);
         #endregion // Function prototypes: Optional Functions
 
-#if AUDIO
+#if ENABLE_SOUND
         #region Audio
         /// <summary>
         /// Fill allocated buffer <paramref name="stream"/> with AUDIO_SAMPLES_TOTAL number of 16-bit
@@ -229,6 +225,6 @@ namespace TCGE
 
         [DllImport(__DllName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern ref minigb_apu_ctx audio_ctx();
-#endif // AUDIO
+#endif // ENABLE_SOUND
     }
 }

@@ -90,14 +90,6 @@ namespace TCGE
             gb.direct.Priv.cart_ram.WriteByte(val, addr);
         }
 
-        static readonly string[] gb_err_str = {
-            "UNKNOWN",
-            "INVALID OPCODE",
-            "INVALID READ",
-            "INVALID WRITE",
-            "",
-        };
-
         /// <summary>
         /// Notify front-end of error.
         /// </summary>
@@ -107,25 +99,14 @@ namespace TCGE
         [AOT.MonoPInvokeCallback(typeof(gb_error_delegate))]
         public static void gb_error_fn(ref gb_s gb, gb_error_e gb_err, uint16_t addr)
         {
-	        //var priv = gb.direct.priv;
             string location = string.Empty;
-
-            /* Record save file. */
-            //write_cart_ram_file("recovery.sav", &priv->cart_ram, priv->save_size);
-
-	        if(addr >= 0x4000 && addr < 0x8000)
+	        if (addr >= 0x4000 && addr < 0x8000)
 	        {
 		        uint32_t rom_addr = (uint32_t)addr * gb.selected_rom_bank;
                 location = $" (bank {gb.selected_rom_bank} mode {gb.cart_mode_select}, file offset {rom_addr})";
             }
 
-            uint8_t instr_byte = default; //__gb_read(gb, addr);
-
-            Debug.Log($"Error: {gb_err_str[(int)gb_err]} at 0x{addr}{location} with instruction {instr_byte}.\n");
-
-	        /* Free memory and then exit. */
-	        //SDL_free(priv->cart_ram);
-	        //SDL_free(priv->rom);
+            Debug.LogAssertion($"Error: {gb_err} at 0x{addr}{location}.\n");
 	        Application.Quit();
         }
 

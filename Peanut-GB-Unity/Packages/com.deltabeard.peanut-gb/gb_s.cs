@@ -14,32 +14,38 @@ using uint8_t = System.Byte;
 
 namespace TCGE
 {
+    /// <summary>Change register order if big endian.</summary>
+    /// <remarks>Macro receives registers in little endian order.</remarks>
     public struct cpu_registers_s
     {
-        /* Change register order if big endian.
-		 * Macro receives registers in little endian order. */
-        /* Define specific bits of Flag register. */
+        /// Define specific bits of Flag register.
         uint8_t f;
         uint8_t a;
         uint16_t bc;
         uint16_t de;
         uint16_t hl;
 
-        /* Stack pointer */
+        /// <summary>Stack pointer</summary>
         uint16_t sp;
 
-        /* Program counter */
+        /// <summary>Program counter</summary>
         uint16_t pc;
     }
 
     public struct count_s
     {
-        uint_fast16_t lcd_count;    /* LCD Timing */
-        uint_fast16_t div_count;    /* Divider Register Counter */
-        uint_fast16_t tima_count;   /* Timer Counter */
-        uint_fast16_t serial_count; /* Serial Counter */
-        uint_fast32_t rtc_count;    /* RTC Counter */
-        uint_fast32_t lcd_off_count;    /* Cycles LCD has been disabled */
+        /// <summary>LCD Timing</summary>
+        uint_fast16_t lcd_count;
+        /// <summary>Divider Register Counter</summary>
+        uint_fast16_t div_count;
+        /// <summary>Timer Counter</summary>
+        uint_fast16_t tima_count;
+        /// <summary>Serial Counter</summary>
+        uint_fast16_t serial_count;
+        /// <summary>RTC Counter</summary>
+        uint_fast32_t rtc_count;
+        /// <summary>Cycles LCD has been disabled</summary>
+        uint_fast32_t lcd_off_count;
     }
 
     public struct cart_rtc
@@ -51,6 +57,7 @@ namespace TCGE
         uint8_t high;
     }
 
+#if ENABLE_SOUND
     #region Audio
     struct chan_len_ctr
     {
@@ -135,6 +142,7 @@ namespace TCGE
         unsafe fixed uint8_t audio_mem[0xFF3F - 0xFF10 + 1]; // AUDIO_MEM_SIZE
     }
     #endregion // Audio
+#endif // ENABLE_SOUND
 
     public struct gb_s
     {
@@ -158,39 +166,40 @@ namespace TCGE
         /// <inheritdoc cref="LibPeanutGB.gb_bootrom_read_fn(ref gb_s, uint_fast16_t)"/>
         public IntPtr gb_bootrom_read;
 
-#if ZERO
-		struct
-		{
-			bool gb_halt	: 1;
-			bool gb_ime	: 1;
-			/* gb_frame is set when 0.016742706298828125 seconds have
-			 * passed. It is likely that a new frame has been drawn since
-			 * then, but it is possible that the LCD was switched off and
-			 * nothing was drawn. */
-			bool gb_frame	: 1;
-			bool lcd_blank	: 1;
-			/* Set if MBC3O cart is used. */
-			bool cart_is_mbc3O : 1;
-		};
-#else
-        public byte flags;
-#endif // ZERO
+        [Flags]
+        public enum gb_flags : byte
+        {
+            gb_halt = 1 << 0,
+            gb_ime = 1 << 1,
+            /// <summary>
+            /// gb_frame is set when 0.016742706298828125 seconds have
+            /// passed. It is likely that a new frame has been drawn since
+            /// then, but it is possible that the LCD was switched off and
+            /// nothing was drawn.
+            /// </summary>
+            gb_frame = 1 << 2,
+            lcd_blank = 1 << 3,
+            /// <summary>Set if MBC3O cart is used.</summary>
+            cart_is_mbc3O = 1 << 4,
+        }
 
-        /* Cartridge information:
-		 * Memory Bank Controller (MBC) type. */
+        public gb_flags flags;
+
+        /// Cartridge information:
+        /// <summary>Memory Bank Controller (MBC) type.</summary>
         public int8_t mbc;
-        /* Whether the MBC has internal RAM. */
+        /// <summary>Whether the MBC has internal RAM.</summary>
         public uint8_t cart_ram;
-        /* Number of ROM banks in cartridge. */
+        /// <summary>Number of ROM banks in cartridge.</summary>
         public uint16_t num_rom_banks_mask;
-        /* Number of RAM banks in cartridge. Ignore for MBC2. */
+        /// <summary>Number of RAM banks in cartridge. Ignore for MBC2.</summary>
         public uint8_t num_ram_banks;
 
         public uint16_t selected_rom_bank;
-        /* WRAM and VRAM bank selection not available. */
+        /// <summary>WRAM and VRAM bank selection not available.</summary>
         public uint8_t cart_ram_bank;
         public uint8_t enable_cart_ram;
-        /* Cartridge ROM/RAM mode select. */
+        /// <summary>Cartridge ROM/RAM mode select.</summary>
         public uint8_t cart_mode_select;
 
         public cart_rtc rtc_latched, rtc_real;
@@ -199,7 +208,6 @@ namespace TCGE
         //struct gb_registers_s gb_reg;
         public count_s counter;
 
-        /* TODO: Allow implementation to allocate WRAM, VRAM and Frame Buffer. */
         public unsafe fixed uint8_t wram[0x2000];		// 8192	WRAM_SIZE
         public unsafe fixed uint8_t vram[0x2000];		// 8192 VRAM_SIZE
         public unsafe fixed uint8_t oam[0x0100];		//  256 HRAM_IO_SIZE
@@ -210,17 +218,15 @@ namespace TCGE
             /// <inheritdoc cref="LibPeanutGB.lcd_draw_line_fn(ref gb_s, ref uint8_t, uint_fast16_t)"/>
             public IntPtr lcd_draw_line;
 
-            /* Palettes */
+            /// Palettes
             public /*uint bg_palette;*/ unsafe fixed uint8_t bg_palette[4];
             public /*ulong sp_palette;*/ unsafe fixed uint8_t sp_palette[8];
 
             public uint8_t window_clear;
             public uint8_t WY;
 
-            /* Only support 30fps frame skip. */
+            /// <summary>Only support 30fps frame skip.</summary>
             public byte frame_skip_count__interlace_count;
-            //bool frame_skip_count: 1;
-            //bool interlace_count: 1;
         }
 
         public display_t display;
@@ -238,8 +244,6 @@ namespace TCGE
             /// (at the next line drawing).
             /// </summary>
             public byte interlace__frame_skip;
-            //bool interlace: 1;
-            //bool frame_skip: 1;
             public joypad joypad_bits;
 
             /// <summary>Implementation defined data. Set to NULL if not required.</summary>
