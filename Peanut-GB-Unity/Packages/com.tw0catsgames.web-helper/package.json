@@ -1,0 +1,15 @@
+{
+  "name": "com.tw0catsgames.web-helper",
+  "version": "1.0.0",
+  "displayName": "Web Helper",
+  "description": "Utilities for web compatibility such as file reading and writing.",
+  "unity": "6000.0",
+  "author": {
+    "name": "TW0",
+    "url": "https://github.com/Torgo13"
+  },
+  "dependencies": {
+    "com.unity.modules.unitywebrequest": "0.1.0",
+    "com.unity.ugui": "1.0.0"
+  }
+}

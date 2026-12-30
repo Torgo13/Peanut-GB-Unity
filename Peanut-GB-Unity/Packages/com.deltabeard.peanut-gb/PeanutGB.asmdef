@@ -1,0 +1,27 @@
+{
+    "name": "PeanutGB",
+    "rootNamespace": "",
+    "references": [
+        "GUID:2bafac87e7f4b9b418d9448d219b01ab"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "",
+            "define": "ENABLE_LCD"
+        },
+        {
+            "name": "com.unity.modules.audio",
+            "expression": "",
+            "define": "ENABLE_SOUND"
+        }
+    ],
+    "noEngineReferences": false
+}

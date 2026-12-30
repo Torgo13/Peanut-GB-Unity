@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3efdd41947995b14ea6378b017ee4784, type: 3}
+  m_Name: DefaultSubmoduleStrippingSettings
+  m_EditorClassIdentifier: Unity.Web.Stripping.Editor::Unity.Web.Stripping.Editor.SubmoduleStrippingSettings
+  OptimizeCodeAfterStripping: 1
+  RemoveEmbeddedDebugSymbols: 1
+  MissingSubmoduleErrorHandling: 0
+  SubmodulesToStrip:
+  - 2D Rendering Sprite Atlas
+  - 2D Rendering Sprite Tiling
+  - AndroidJNIModule
+  - Expression Evaluator
+  - GPU Instancing
+  - GPU Resident Drawer
+  - Newtonsoft Json.NET
+  - ParticleSystem
+  - System.ComponentModel
+  - System.Data
+  - System.DateTimeOffset
+  - System.DateTimeParse
+  - System.Dynamic
+  - System.Linq
+  - System.Net
+  - System.Numerics
+  - System.Security
+  - System.TimeZoneInfo
+  - System.Xml
+  - TetGen
+  - Texture Decompression
+  - Texture Decompression Crunch
+  - Unity 2D Animation
+  - Unity Collections - FixedList128Bytes
+  - Unity Collections - FixedList32Bytes
+  - Unity Collections - FixedList4096Bytes
+  - Unity Collections - FixedList512Bytes
+  - Unity Collections - FixedList64Bytes
+  - Unity Collections - FixedString128Bytes
+  - Unity Collections - FixedString32Bytes
+  - Unity Collections - FixedString4096Bytes
+  - Unity Collections - FixedString512Bytes
+  - Unity Collections - FixedString64Bytes
+  - Unity Collections - NativeBitArray
+  - Unity Collections - NativeHashMap
+  - Unity Collections - NativeHashSet
+  - Unity Collections - NativeKeyValueArrays
+  - Unity Collections - NativeList
+  - Unity Collections - NativeParallelHashMap
+  - Unity Collections - NativeParallelHashSet
+  - Unity Collections - NativeParallelMultiHashMap
+  - Unity Collections - NativeQueue
+  - Unity Collections - NativeReference
+  - Unity Collections - NativeRingQueue
+  - Unity Collections - NativeStream
+  - Unity Collections - NativeText
+  - Unity Collections - UnsafeAppendBuffer
+  - Unity Collections - UnsafeAtomicCounter32
+  - Unity Collections - UnsafeAtomicCounter64
+  - Unity Collections - UnsafeBitArray
+  - Unity Collections - UnsafeHashMap
+  - Unity Collections - UnsafeHashSet
+  - Unity Collections - UnsafeList
+  - Unity Collections - UnsafeParallelHashMap
+  - Unity Collections - UnsafeParallelHashSet
+  - Unity Collections - UnsafeParallelMultiHashMap
+  - Unity Collections - UnsafePtrList
+  - Unity Collections - UnsafeRingQueue
+  - Unity Collections - UnsafeScratchAllocator
+  - Unity Collections - UnsafeStream
+  - Unity Collections - UnsafeText
+  - Unity In-App Purchasing
+  - WebGPU Support
