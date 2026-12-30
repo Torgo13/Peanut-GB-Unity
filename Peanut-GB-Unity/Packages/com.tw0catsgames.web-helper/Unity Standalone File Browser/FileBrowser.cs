@@ -6,11 +6,34 @@ namespace TCGE
 {
     public static class FileBrowser
     {
+        #region Extensions
         static readonly ExtensionFilter romFiles = new ExtensionFilter("ROM Files", "gb", "cgb", "gbc");
         static readonly ExtensionFilter saveFiles = new ExtensionFilter("Save Files", "sav");
 
         static readonly ExtensionFilter[] extensions = { romFiles, saveFiles, };
         static readonly ExtensionFilter[] saveExtensions = { saveFiles, };
+        #endregion // Extensions
+
+        #region Delegates
+        public delegate bool InitDelegate(System.ReadOnlySpan<byte> data, System.ReadOnlySpan<byte> save = default);
+        public delegate void SaveDelegate(System.ReadOnlySpan<byte> save);
+        public delegate bool GetNameDelegate(out string name);
+        public delegate bool GetSaveDelegate(out byte[] save);
+
+        static InitDelegate Init = null!;
+        static SaveDelegate Save = null!;
+        static GetNameDelegate GetName = null!;
+        static GetSaveDelegate GetSave = null!;
+
+        public static void InitDelegates(InitDelegate init, SaveDelegate save,
+            GetNameDelegate getName, GetSaveDelegate getSave)
+        {
+            Init = init;
+            Save = save;
+            GetName = getName;
+            GetSave = getSave;
+        }
+        #endregion // Delegates
 
         public static void OpenFilePanelAsync()
         {
@@ -57,13 +80,12 @@ namespace TCGE
                         {
                             if (file.Name.EndsWith(saveExtensions[0].Extensions[0],
                                 System.StringComparison.OrdinalIgnoreCase))
-                            {                                
-                                if (PeanutGB.OverwriteSave(request.downloadHandler.nativeData))
-                                    PeanutGB.gb.Reset();
+                            {
+                                Save(request.downloadHandler.nativeData);
                             }
                             else
                             {
-                                PeanutGB.Init(request.downloadHandler.nativeData);
+                                Init(request.downloadHandler.nativeData);
                             }
                         }
 
@@ -83,16 +105,12 @@ namespace TCGE
                             System.StringComparison.OrdinalIgnoreCase))
                         {
                             _ = System.IO.File.ReadAllBytesAsync(paths[0]).ContinueWith(
-                                static t =>
-                                {
-                                    if (PeanutGB.OverwriteSave(t.Result))
-                                        PeanutGB.gb.Reset();
-                                });
+                                static t => Save(t.Result));
                         }
                         else
                         {
                             _ = System.IO.File.ReadAllBytesAsync(paths[0]).ContinueWith(
-                                static t => PeanutGB.Init(t.Result));
+                                static t => Init(t.Result));
                         }
                     }
                     catch (System.Exception e)
@@ -105,11 +123,11 @@ namespace TCGE
 
         public static void SaveFilePanelAsync()
         {
-            if (!PeanutGB.GetName(out string name))
+            if (!GetName(out string name))
                 return;
 
 #if UNITY_WEBGL
-            if (!PeanutGB.GetSave(out byte[] bytes))
+            if (!GetSave(out byte[] bytes))
                 return;
 
             string fileName = name + "." + saveExtensions[0].Extensions[0];
@@ -122,7 +140,7 @@ namespace TCGE
                     if (string.IsNullOrEmpty(path))
                         return;
                         
-                    if (!PeanutGB.GetSave(out byte[] bytes))
+                    if (!GetSave(out byte[] bytes))
                         return;
 
                     try

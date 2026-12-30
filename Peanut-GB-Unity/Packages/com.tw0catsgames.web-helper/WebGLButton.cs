@@ -6,19 +6,21 @@ using UnityEngine.EventSystems;
 namespace TCGE
 {
     [RequireComponent(typeof(Button))]
-    public class FullScreen : MonoBehaviour, IPointerDownHandler
+    public abstract class WebGLButton : MonoBehaviour, IPointerDownHandler
     {
+        public abstract void Action();
+
 #if UNITY_WEBGL
         public void OnPointerDown(PointerEventData eventData)
         {
-            WebGLSupport.WebGLWindow.SwitchFullscreen();
+            Action();
         }
 #else
         public void OnPointerDown(PointerEventData eventData) { /**/ }
 
         protected void Start()
         {
-            GetComponent<Button>().onClick.AddListener(WebGLSupport.WebGLWindow.SwitchFullscreen);
+            GetComponent<Button>().onClick.AddListener(Action);
         }
 #endif // UNITY_WEBGL
     }

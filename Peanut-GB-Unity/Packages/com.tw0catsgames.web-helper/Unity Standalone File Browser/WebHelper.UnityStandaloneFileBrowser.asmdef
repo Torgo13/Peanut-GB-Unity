@@ -1,8 +1,9 @@
 {
-    "name": "Runtime.WebGLInput",
+    "name": "WebHelper.UnityStandaloneFileBrowser",
     "rootNamespace": "",
     "references": [
-        "GUID:b871479a0c9c66c4ba3fcda2514b2ee2"
+        "GUID:052addc0dd368b14b8a1312c050831fb",
+        "GUID:f4d3a361f29c23e4fa89e8569b2c517d"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

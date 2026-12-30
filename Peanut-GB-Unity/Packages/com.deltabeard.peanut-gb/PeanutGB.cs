@@ -211,6 +211,14 @@ namespace TCGE
             return true;
         }
 
+        public static void Save(System.ReadOnlySpan<byte> sav)
+        {
+            if (OverwriteSave(sav))
+            {
+                gb.Reset();
+            }
+        }
+
         public static bool OverwriteSave(System.ReadOnlySpan<byte> sav)
         {
             if (gb.gb_cart_ram_read == IntPtr.Zero)

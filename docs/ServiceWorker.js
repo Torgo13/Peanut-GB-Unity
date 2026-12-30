@@ -1,9 +1,9 @@
 const cacheName = "TW0CATS GAMES LTD-Peanut-GB-Unity-1.0.0";
 const contentToCache = [
-    "Build/d123367a568a18d40429f90c1c3dc73d.loader.js",
+    "Build/240e2e4551311e89f32d4a329f3fdee3.loader.js",
     "Build/9d8428cfc8eba5ca25303b363866f688.framework.js.unityweb",
-    "Build/23e9ba19bd6d1e554e1a072c38d96e2b.data.unityweb",
-    "Build/feaafbcaa08e322c875a52254f8f1b52.wasm.unityweb",
+    "Build/b1ea485d89ba32dfc8c7161ab3e998b3.data.unityweb",
+    "Build/3f29671ca4d7e6f2dc059d572c669ea3.wasm.unityweb",
     "TemplateData/style.css"
 
 ];
